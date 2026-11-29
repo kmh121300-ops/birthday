@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, PanInfo } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight, Film, Heart, Maximize2, X } from 'lucide-react';
 import { MemoryMediaItem, MemoryPhoto, StoryConfig } from '../config/story.config';
 import { resolveAssetPath } from '../utils/asset';
+import { useAudio } from '../components/audio/MusicPlayer';
 
 interface MemoriesChapterProps {
   config: StoryConfig;
@@ -44,6 +45,51 @@ const PoeticPhotoPlaceholder: React.FC<{ photo: MemoryPhoto }> = ({ photo }) => 
   );
 };
 
+/**
+ * 폴라로이드 카드 내 동영상 재생 컴포넌트
+ * - 소리 포함 자동 재생을 시도하고, 브라우저 정책상 차단되면 무음으로 안전하게 재생합니다.
+ * - 확대 모달이 열리면 소리가 겹치지 않도록 카드 동영상을 일시정지합니다.
+ */
+const PolaroidVideo: React.FC<{
+  src: string;
+  pausedByZoom: boolean;
+  onError: () => void;
+}> = ({ src, pausedByZoom, onError }) => {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+
+    if (pausedByZoom) {
+      el.pause();
+      return;
+    }
+
+    el.muted = false;
+    void el.play().catch(() => {
+      // 모바일 자동재생 정책상 유음 재생이 막힌 경우 무음으로 폴백
+      if (videoRef.current) {
+        videoRef.current.muted = true;
+        void videoRef.current.play().catch(() => {});
+      }
+    });
+  }, [src, pausedByZoom]);
+
+  return (
+    <video
+      ref={videoRef}
+      src={src}
+      autoPlay
+      loop
+      playsInline
+      preload="auto"
+      onError={onError}
+      className="h-full w-full object-cover"
+    />
+  );
+};
+
 interface ZoomState {
   photo: MemoryPhoto;
   mediaIndex: number;
@@ -54,6 +100,7 @@ export const MemoriesChapter: React.FC<MemoriesChapterProps> = ({
   reducedMotion,
   onNext,
 }) => {
+  const { setSuspendedForVideo } = useAudio();
   const photos = config.memories.photos;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -63,6 +110,18 @@ export const MemoriesChapter: React.FC<MemoriesChapterProps> = ({
   const currentPhoto = photos[currentIndex];
   const currentMedia = getMediaItems(currentPhoto);
   const isLast = currentIndex === photos.length - 1;
+  const hasVideoOnCurrentPage = currentMedia.some((m) => m.type === 'video');
+
+  // 동영상이 있는 페이지에서는 배경음악을 자동 일시정지, 사진 페이지로 넘기면 자동 재개
+  useEffect(() => {
+    setSuspendedForVideo(hasVideoOnCurrentPage);
+  }, [hasVideoOnCurrentPage, setSuspendedForVideo]);
+
+  useEffect(() => {
+    return () => {
+      setSuspendedForVideo(false);
+    };
+  }, [setSuspendedForVideo]);
 
   // 다음 2페이지의 이미지 사전 로딩
   useEffect(() => {
@@ -150,15 +209,10 @@ export const MemoriesChapter: React.FC<MemoriesChapterProps> = ({
           <PoeticPhotoPlaceholder photo={currentPhoto} />
         ) : item.type === 'video' ? (
           <>
-            <video
+            <PolaroidVideo
               src={resolved}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="metadata"
+              pausedByZoom={Boolean(zoomState)}
               onError={() => markFailed(item.src)}
-              className="h-full w-full object-cover"
             />
             <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-[#100B18]/65 px-2 py-0.5 text-[10px] tracking-wider text-[#F5D69B] backdrop-blur-sm">
               <Film className="h-3 w-3" />

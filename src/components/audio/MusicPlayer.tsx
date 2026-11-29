@@ -15,6 +15,7 @@ interface AudioContextValue {
   toggleMute: () => void;
   setVolume: (v: number) => void;
   setMood: (mood: AudioMood) => void;
+  setSuspendedForVideo: (suspended: boolean) => void;
 }
 
 const AudioCtx = createContext<AudioContextValue | null>(null);
@@ -36,6 +37,8 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ config, children }
   const fileFailedRef = useRef(false);
   const startedRef = useRef(false);
   const fadeRafRef = useRef<number | null>(null);
+  const suspendedForVideoRef = useRef(false);
+  const wasPlayingBeforeVideoRef = useRef(false);
 
   const getEffectiveVolume = useCallback(
     (baseVol: number, currentMood: AudioMood): number => {
@@ -79,11 +82,21 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ config, children }
       setUsingSynth(true);
     };
 
+    // 일부 모바일 브라우저에서 loop 속성이 누락될 때를 대비한 무한 반복 보강
+    const onEnded = () => {
+      if (!suspendedForVideoRef.current) {
+        audio.currentTime = 0;
+        void audio.play().catch(() => {});
+      }
+    };
+
     audio.addEventListener('error', onError);
+    audio.addEventListener('ended', onEnded);
     audioElRef.current = audio;
 
     return () => {
       audio.removeEventListener('error', onError);
+      audio.removeEventListener('ended', onEnded);
       audio.pause();
       audio.src = '';
       if (fadeRafRef.current) cancelAnimationFrame(fadeRafRef.current);
@@ -173,6 +186,32 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ config, children }
     setMoodState(nextMood);
   }, []);
 
+  // 동영상 페이지 진입 시 배경음악 일시정지, 사진 페이지로 돌아오면 자동 재개
+  const setSuspendedForVideo = useCallback(
+    (suspended: boolean) => {
+      if (suspended === suspendedForVideoRef.current) return;
+      suspendedForVideoRef.current = suspended;
+
+      if (suspended) {
+        wasPlayingBeforeVideoRef.current = isPlaying;
+        if (isPlaying) {
+          if (usingSynth || fileFailedRef.current) {
+            synthRef.current?.pause();
+          } else {
+            audioElRef.current?.pause();
+          }
+          setIsPlaying(false);
+        }
+      } else {
+        if (wasPlayingBeforeVideoRef.current) {
+          wasPlayingBeforeVideoRef.current = false;
+          void startPlayback();
+        }
+      }
+    },
+    [isPlaying, startPlayback, usingSynth]
+  );
+
   return (
     <AudioCtx.Provider
       value={{
@@ -185,6 +224,7 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ config, children }
         toggleMute,
         setVolume,
         setMood,
+        setSuspendedForVideo,
       }}
     >
       {children}
