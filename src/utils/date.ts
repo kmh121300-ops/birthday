@@ -26,19 +26,41 @@ export interface LoveDuration {
 }
 
 /**
- * YYYY-MM-DD 형식의 날짜 문자열을 Asia/Seoul 자정(00:00:00+09:00)의 UTC 타임스탬프(ms)로 변환합니다.
+ * YYYY-MM-DD 또는 YYYY-MM-DD HH:mm(:ss) 형식의 문자열을
+ * Asia/Seoul 기준 UTC 타임스탬프(ms)와 날짜 파트로 변환합니다.
  */
-export function parseKstDateMidnight(dateStr: string): number {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+export function parseKstDateTime(dateTimeStr: string): {
+  timestampMs: number;
+  midnightMs: number;
+} {
+  const match =
+    /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(
+      dateTimeStr.trim()
+    );
   if (!match) {
-    throw new Error(`Invalid date format (expected YYYY-MM-DD): ${dateStr}`);
+    throw new Error(
+      `Invalid date format (expected YYYY-MM-DD or YYYY-MM-DD HH:mm): ${dateTimeStr}`
+    );
   }
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
+  const hour = match[4] ? Number(match[4]) : 0;
+  const minute = match[5] ? Number(match[5]) : 0;
+  const second = match[6] ? Number(match[6]) : 0;
 
-  // UTC 자정에서 9시간을 빼면 Asia/Seoul 자정의 UTC 타임스탬프가 됩니다.
-  return Date.UTC(year, month - 1, day, 0, 0, 0, 0) - KST_OFFSET_MS;
+  const midnightMs = Date.UTC(year, month - 1, day, 0, 0, 0, 0) - KST_OFFSET_MS;
+  const timestampMs =
+    Date.UTC(year, month - 1, day, hour, minute, second, 0) - KST_OFFSET_MS;
+
+  return { timestampMs, midnightMs };
+}
+
+/**
+ * YYYY-MM-DD 형식의 날짜 문자열을 Asia/Seoul 자정(00:00:00+09:00)의 UTC 타임스탬프(ms)로 변환합니다.
+ */
+export function parseKstDateMidnight(dateStr: string): number {
+  return parseKstDateTime(dateStr).midnightMs;
 }
 
 /**
@@ -59,16 +81,17 @@ export function getKstDateParts(date: Date): {
 }
 
 /**
- * 연애 시작일(YYYY-MM-DD, Asia/Seoul 기준)부터 현재 시각까지의
+ * 연애 시작 시각(YYYY-MM-DD 또는 YYYY-MM-DD HH:mm, Asia/Seoul 기준)부터 현재 시각까지의
  * D-day(첫날 = 1일)와 실제 경과 시간(일/시간/분/초)을 계산합니다.
  */
 export function calculateLoveDuration(
   anniversaryDateStr: string,
   now: Date = new Date()
 ): LoveDuration {
-  const startMidnightMs = parseKstDateMidnight(anniversaryDateStr);
+  const { timestampMs: startMs, midnightMs: startMidnightMs } =
+    parseKstDateTime(anniversaryDateStr);
   const nowMs = now.getTime();
-  const diffMs = nowMs - startMidnightMs;
+  const diffMs = nowMs - startMs;
 
   if (diffMs < 0) {
     return {
@@ -89,7 +112,7 @@ export function calculateLoveDuration(
   const calendarDaysDiff = Math.floor((nowMidnightMs - startMidnightMs) / MS_PER_DAY);
   const dDay = calendarDaysDiff + 1;
 
-  // 실제 경과 시간 계산
+  // 실제 경과 시간 계산 (지정된 시작 시·분·초 기준)
   const elapsedDays = Math.floor(diffMs / MS_PER_DAY);
   const remAfterDays = diffMs % MS_PER_DAY;
   const hours = Math.floor(remAfterDays / MS_PER_HOUR);

@@ -607,7 +607,7 @@ export const STORY_CONFIG: StoryConfig = {
   birthDate: '2002-11-30',
   birthdayTargetDate: '2026-11-30',
   age: 25,
-  anniversaryDate: '2025-05-14',
+  anniversaryDate: '2025-05-14 23:30',
   timezone: 'Asia/Seoul',
 
   theme: {

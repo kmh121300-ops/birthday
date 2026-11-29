@@ -71,6 +71,20 @@ describe('Asia/Seoul 연애 D-day 및 경과 시간 계산', () => {
     expect(calculateAge('2002-11-30', '2026-11-29')).toBe(23);
   });
 
+  it('2025-05-14 23:30 KST 기준으로 경과 시간을 정확히 계산한다', () => {
+    const halfHourLater = new Date('2025-05-15T00:00:00+09:00');
+    const r1 = calculateLoveDuration('2025-05-14 23:30', halfHourLater);
+    expect(r1.isBeforeStart).toBe(false);
+    expect(r1.dDay).toBe(2);
+    expect(r1.elapsedDays).toBe(0);
+    expect(r1.hours).toBe(0);
+    expect(r1.minutes).toBe(30);
+    expect(r1.seconds).toBe(0);
+
+    const beforeStart = new Date('2025-05-14T23:29:59+09:00');
+    expect(calculateLoveDuration('2025-05-14 23:30', beforeStart).isBeforeStart).toBe(true);
+  });
+
   it('padTwo가 두 자리 숫자를 올바르게 포맷한다', () => {
     expect(padTwo(0)).toBe('00');
     expect(padTwo(7)).toBe('07');

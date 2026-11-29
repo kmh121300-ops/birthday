@@ -6,7 +6,7 @@ describe('중앙 개인화 설정 및 GitHub Pages 정적 리소스 경로', () 
   it('기본 설정에 36페이지의 추억, 5개의 사랑하는 이유, 숫자 2·5 촛불이 정의되어 있다', () => {
     expect(STORY_CONFIG.girlfriendName).toBe('다은');
     expect(STORY_CONFIG.age).toBe(25);
-    expect(STORY_CONFIG.anniversaryDate).toBe('2025-05-14');
+    expect(STORY_CONFIG.anniversaryDate).toBe('2025-05-14 23:30');
     expect(STORY_CONFIG.memories.photos).toHaveLength(36);
     expect(STORY_CONFIG.loveReasons.items).toHaveLength(5);
     expect(STORY_CONFIG.birthday.candles.numberCandles).toEqual(['2', '5']);
