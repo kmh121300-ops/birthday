@@ -44,16 +44,16 @@ test.describe('Dear Daeun 전체 6개 챕터 인터랙션 및 뷰포트 검증',
     await expect(page.getByTestId('realtime-counter')).toBeVisible();
     await page.screenshot({ path: 'test-results/chapter-02-counter.png' });
 
-    // Chapter 3: 20장 폴라로이드 앨범
+    // Chapter 3: 36페이지 폴라로이드 앨범
     await page.getByTestId('counter-next-button').click();
-    await expect(page.getByTestId('polaroid-counter')).toHaveText('01 / 20');
+    await expect(page.getByTestId('polaroid-counter')).toHaveText('01 / 36');
     await page.screenshot({ path: 'test-results/chapter-03-memories.png' });
 
-    // 20장 끝까지 탐색
-    for (let i = 0; i < 19; i++) {
+    // 36페이지 끝까지 탐색
+    for (let i = 0; i < 35; i++) {
       await page.getByTestId('polaroid-next').click();
     }
-    await expect(page.getByTestId('polaroid-counter')).toHaveText('20 / 20');
+    await expect(page.getByTestId('polaroid-counter')).toHaveText('36 / 36');
     await expect(page.getByTestId('memories-next-chapter')).toBeVisible();
     await page.getByTestId('memories-next-chapter').click();
 
