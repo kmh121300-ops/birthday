@@ -410,28 +410,28 @@ export const STORY_CONFIG: StoryConfig = {
     items: [
       {
         id: 1,
-        text: '네가 웃는 모습을 보면 나도 모르게 행복해져서.',
-        subtitle: 'Reason 01 · Your Smile',
+        text: '너와 함께면 평범한 하루도 설레고 재미있어',
+        subtitle: 'Reason 01 · Every Ordinary Day',
       },
       {
         id: 2,
-        text: '별것 아닌 하루도 너와 함께하면 특별해져서.',
-        subtitle: 'Reason 02 · Every Ordinary Day',
+        text: '웃는 모습이 너무나 사랑스러워서',
+        subtitle: 'Reason 02 · Your Lovely Smile',
       },
       {
         id: 3,
-        text: '너와 이야기하는 시간이 언제나 즐거워서.',
-        subtitle: 'Reason 03 · Our Conversations',
+        text: '부족한 나를 믿어주고 좋아해줘서',
+        subtitle: 'Reason 03 · Trust & Affection',
       },
       {
         id: 4,
-        text: '서로의 부족한 모습까지 이해하며 함께할 수 있어서.',
-        subtitle: 'Reason 04 · Understanding',
+        text: '더 좋은 사람이 되고 싶게 만들어줘서',
+        subtitle: 'Reason 04 · A Better Person',
       },
       {
         id: 5,
-        text: '앞으로의 수많은 순간도 너와 함께하고 싶어서.',
-        subtitle: 'Reason 05 · All Our Tomorrows',
+        text: '세상에서 가장 예쁘고 그냥 다은이라서',
+        subtitle: 'Reason 05 · Simply Because You’re Daeun',
       },
     ],
   },
