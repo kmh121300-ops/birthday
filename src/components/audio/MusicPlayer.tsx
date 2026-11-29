@@ -71,7 +71,7 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ config, children }
     const audio = new Audio();
     audio.src = resolveAssetPath(config.audio.src);
     audio.loop = true;
-    audio.preload = 'metadata';
+    audio.preload = 'auto';
     audio.volume = config.audio.defaultVolume;
 
     const onError = () => {
