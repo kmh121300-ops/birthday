@@ -39,6 +39,12 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ config, children }
   const fadeRafRef = useRef<number | null>(null);
   const suspendedForVideoRef = useRef(false);
   const wasPlayingBeforeVideoRef = useRef(false);
+  const isPlayingRef = useRef(false);
+  const usingSynthRef = useRef(false);
+  const startPlaybackRef = useRef<() => Promise<void>>(async () => {});
+
+  isPlayingRef.current = isPlaying;
+  usingSynthRef.current = usingSynth;
 
   const getEffectiveVolume = useCallback(
     (baseVol: number, currentMood: AudioMood): number => {
@@ -150,6 +156,8 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ config, children }
     }
   }, [getEffectiveVolume, isMuted, mood, startSynth, usingSynth, volume]);
 
+  startPlaybackRef.current = startPlayback;
+
   const startOnInteraction = useCallback(() => {
     if (startedRef.current) return;
     startedRef.current = true;
@@ -187,30 +195,30 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ config, children }
   }, []);
 
   // 동영상 페이지 진입 시 배경음악 일시정지, 사진 페이지로 돌아오면 자동 재개
-  const setSuspendedForVideo = useCallback(
-    (suspended: boolean) => {
-      if (suspended === suspendedForVideoRef.current) return;
-      suspendedForVideoRef.current = suspended;
+  // (ref 기반으로 참조를 고정해 불필요한 effect 재실행/깜빡임 방지)
+  const setSuspendedForVideo = useCallback((suspended: boolean) => {
+    if (suspended === suspendedForVideoRef.current) return;
+    suspendedForVideoRef.current = suspended;
 
-      if (suspended) {
-        wasPlayingBeforeVideoRef.current = isPlaying;
-        if (isPlaying) {
-          if (usingSynth || fileFailedRef.current) {
-            synthRef.current?.pause();
-          } else {
-            audioElRef.current?.pause();
-          }
-          setIsPlaying(false);
+    if (suspended) {
+      const currentlyPlaying = isPlayingRef.current;
+      wasPlayingBeforeVideoRef.current = currentlyPlaying;
+      if (currentlyPlaying) {
+        if (usingSynthRef.current || fileFailedRef.current) {
+          synthRef.current?.pause();
+        } else {
+          audioElRef.current?.pause();
         }
-      } else {
-        if (wasPlayingBeforeVideoRef.current) {
-          wasPlayingBeforeVideoRef.current = false;
-          void startPlayback();
-        }
+        isPlayingRef.current = false;
+        setIsPlaying(false);
       }
-    },
-    [isPlaying, startPlayback, usingSynth]
-  );
+    } else {
+      if (wasPlayingBeforeVideoRef.current) {
+        wasPlayingBeforeVideoRef.current = false;
+        void startPlaybackRef.current();
+      }
+    }
+  }, []);
 
   return (
     <AudioCtx.Provider
