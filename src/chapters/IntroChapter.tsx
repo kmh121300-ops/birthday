@@ -179,7 +179,7 @@ export const IntroChapter: React.FC<IntroChapterProps> = ({
         transition={{ duration: 1.2, delay: 1.1, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-20 mb-4 flex flex-col items-center text-center safe-bottom sm:mb-8"
       >
-        <h1 className="font-serif-kr text-glow-pink text-xl font-normal tracking-wide text-[#FFF5EF] sm:text-2xl">
+        <h1 className="font-serif-kr text-glow-pink whitespace-pre-line break-keep text-xl leading-relaxed font-normal tracking-wide text-[#FFF5EF] sm:text-2xl">
           {config.intro.mainMessage}
         </h1>
 

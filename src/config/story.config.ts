@@ -386,7 +386,7 @@ export const STORY_CONFIG: StoryConfig = {
 
   intro: {
     topSubtitle: 'A Little Magic, Just for You',
-    mainMessage: '다은아, 너를 위해 준비했어.',
+    mainMessage: '다은아 생일축하해\n너를 위해 준비했어 ❤️',
     giftPrompt: '선물 상자를 열어봐 ♡',
   },
 

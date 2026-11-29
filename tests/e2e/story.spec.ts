@@ -31,7 +31,7 @@ test.describe('Dear Daeun 전체 6개 챕터 인터랙션 및 뷰포트 검증',
 
     // Chapter 1: 인트로 확인 & 스크린샷
     await expect(page.getByText('A Little Magic, Just for You')).toBeVisible();
-    await expect(page.getByText('다은아, 너를 위해 준비했어.')).toBeVisible();
+    await expect(page.getByText(/다은아 생일축하해/)).toBeVisible();
     await page.waitForTimeout(1200);
     await page.screenshot({ path: 'test-results/chapter-01-intro.png' });
 
