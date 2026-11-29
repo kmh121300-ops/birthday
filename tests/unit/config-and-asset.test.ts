@@ -3,13 +3,13 @@ import { getSafeStoryConfig, STORY_CONFIG } from '../../src/config/story.config'
 import { resolveAssetPath } from '../../src/utils/asset';
 
 describe('중앙 개인화 설정 및 GitHub Pages 정적 리소스 경로', () => {
-  it('기본 설정에 20장의 사진, 5개의 사랑하는 이유, 숫자 2·4 촛불이 정의되어 있다', () => {
+  it('기본 설정에 20장의 사진, 5개의 사랑하는 이유, 숫자 2·5 촛불이 정의되어 있다', () => {
     expect(STORY_CONFIG.girlfriendName).toBe('다은');
-    expect(STORY_CONFIG.age).toBe(24);
+    expect(STORY_CONFIG.age).toBe(25);
     expect(STORY_CONFIG.anniversaryDate).toBe('2025-05-14');
     expect(STORY_CONFIG.memories.photos).toHaveLength(20);
     expect(STORY_CONFIG.loveReasons.items).toHaveLength(5);
-    expect(STORY_CONFIG.birthday.candles.numberCandles).toEqual(['2', '4']);
+    expect(STORY_CONFIG.birthday.candles.numberCandles).toEqual(['2', '5']);
     expect(STORY_CONFIG.letter.lines.length).toBeGreaterThanOrEqual(15);
   });
 

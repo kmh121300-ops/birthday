@@ -354,7 +354,7 @@ const DEFAULT_PHOTOS: MemoryPhoto[] = [
   {
     id: 20,
     src: 'photos/photo-20.webp',
-    caption: '그리고 오늘, 너의 스물네 번째 겨울',
+    caption: '그리고 오늘, 너의 스물다섯 번째 겨울',
     date: '2026.11.30',
     description: '앞으로 채워갈 수많은 페이지의 가장 빛나는 순간.',
     rotation: 1.1,
@@ -369,7 +369,7 @@ export const STORY_CONFIG: StoryConfig = {
   girlfriendNameEn: 'DAEUN',
   birthDate: '2002-11-30',
   birthdayTargetDate: '2026-11-30',
-  age: 24,
+  age: 25,
   anniversaryDate: '2025-05-14',
   timezone: 'Asia/Seoul',
 
@@ -483,7 +483,7 @@ export const STORY_CONFIG: StoryConfig = {
       { id: 13, text: '그리고 내 삶에 와줘서 고마워.', durationMs: 3600, emphasis: true },
       {
         id: 14,
-        text: '너의 스물네 번째 생일을 진심으로 축하해.',
+        text: '너의 스물다섯 번째 생일을 진심으로 축하해.',
         durationMs: 4000,
         emphasis: true,
       },
@@ -506,7 +506,7 @@ export const STORY_CONFIG: StoryConfig = {
     promptTitle: '다은아, 생일 축하해!',
     promptSubtitle: '소원을 빌고 촛불을 하나씩 꺼봐.',
     candles: {
-      numberCandles: ['2', '4'],
+      numberCandles: ['2', '5'],
       regularCandleCount: 4,
     },
     finalMessage: {

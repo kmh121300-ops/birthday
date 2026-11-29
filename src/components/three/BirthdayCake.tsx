@@ -97,6 +97,43 @@ const NumberCandleMesh: React.FC<{ digit: string }> = ({ digit }) => {
     );
   }
 
+  if (digit === '5') {
+    return (
+      <group>
+        {/* 상단 가로 */}
+        <mesh position={[0, 0.38, 0]}>
+          <boxGeometry args={[0.24, 0.065, 0.075]} />
+          {barMat}
+        </mesh>
+        {/* 좌상단 세로 */}
+        <mesh position={[-0.09, 0.29, 0]}>
+          <boxGeometry args={[0.065, 0.17, 0.075]} />
+          {barMat}
+        </mesh>
+        {/* 중앙 가로 */}
+        <mesh position={[0, 0.21, 0]}>
+          <boxGeometry args={[0.24, 0.065, 0.075]} />
+          {barMat}
+        </mesh>
+        {/* 우하단 세로 */}
+        <mesh position={[0.09, 0.12, 0]}>
+          <boxGeometry args={[0.065, 0.17, 0.075]} />
+          {barMat}
+        </mesh>
+        {/* 하단 가로 */}
+        <mesh position={[0, 0.04, 0]}>
+          <boxGeometry args={[0.25, 0.065, 0.075]} />
+          {barMat}
+        </mesh>
+        {/* 지지 핀 */}
+        <mesh position={[0, -0.05, 0]}>
+          <cylinderGeometry args={[0.025, 0.025, 0.14, 10]} />
+          <meshStandardMaterial color="#FFF5EF" roughness={0.4} />
+        </mesh>
+      </group>
+    );
+  }
+
   // 기타 숫자 설정 시 우아한 골드 기둥 촛불
   return (
     <mesh position={[0, 0.2, 0]}>
