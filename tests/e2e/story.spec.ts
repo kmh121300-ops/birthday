@@ -78,8 +78,8 @@ test.describe('Dear Daeun 전체 6개 챕터 인터랙션 및 뷰포트 검증',
     await page.getByTestId('letter-pause-toggle').click();
     await expect(page.getByTestId('letter-pause-toggle')).toContainText('재생');
 
-    // 터치로 편지 문장 끝까지 넘기기 (18문장)
-    for (let i = 0; i < 18; i++) {
+    // 터치로 편지 문장 끝까지 넘기기 (26문장)
+    for (let i = 0; i < 26; i++) {
       await page.getByTestId('letter-stage').click({ position: { x: 195, y: 380 } });
       await page.waitForTimeout(80);
     }
